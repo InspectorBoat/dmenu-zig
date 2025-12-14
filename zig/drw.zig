@@ -3570,7 +3570,20 @@ pub export fn drw_free(arg_drw: [*c]Drw) void {
 // /home/inspectorboat/src/dmenu-zig/c/drw.c:148:15: warning: unsupported bool expression type
 
 // /home/inspectorboat/src/dmenu-zig/c/drw.c:143:1: warning: unable to translate function, demoted to extern
-pub extern fn drw_fontset_create(arg_drw: [*c]Drw, arg_fonts: [*c][*c]const u8, arg_fontcount: usize) [*c]Fnt;
+pub export fn drw_fontset_create(arg_drw: [*c]Drw, arg_fonts: [*c][*c]const u8, arg_fontcount: usize) [*c]Fnt {
+    var cur: [*c]Fnt, var ret: [*c]Fnt = .{ undefined, null };
+    if (arg_drw == null or arg_fonts == null)
+        return null;
+    for (1..arg_fontcount + 1) |i| {
+        cur = xfont_create(arg_drw, arg_fonts[arg_fontcount - i], null);
+        if (cur != null) {
+            cur.*.next = ret;
+            ret = cur;
+        }
+    }
+    arg_drw.*.fonts = ret;
+    return ret;
+}
 pub export fn drw_fontset_free(arg_font: [*c]Fnt) void {
     var font = arg_font;
     _ = &font;
