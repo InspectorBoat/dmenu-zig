@@ -653,7 +653,19 @@ pub extern fn stpncpy(__dest: [*c]u8, __src: [*c]const u8, __n: c_ulong) [*c]u8;
 pub extern fn strlcpy(__dest: [*c]u8, __src: [*c]const u8, __n: c_ulong) c_ulong;
 pub extern fn strlcat(__dest: [*c]u8, __src: [*c]const u8, __n: c_ulong) c_ulong;
 // /home/inspectorboat/src/dmenu-zig/c/util.c:11:1: warning: TODO unable to translate variadic function, demoted to extern
-pub extern fn die(fmt: [*c]const u8, ...) void;
+pub export fn die(fmt: [*c]const u8, ...) void {
+    const saved_errno = __errno_location().*;
+
+    var va = @cVaStart();
+    _ = vfprintf(stderr, fmt, @ptrCast(&va));
+    @cVaEnd(&va);
+
+    if (fmt[0] != 0 and fmt[strlen(fmt) - 1] == ':')
+        _ = fprintf(stderr, " %s", strerror(saved_errno));
+    _ = fputc('\n', stderr);
+
+    exit(1);
+}
 pub export fn ecalloc(arg_nmemb: usize, arg_size: usize) ?*anyopaque {
     var nmemb = arg_nmemb;
     _ = &nmemb;
