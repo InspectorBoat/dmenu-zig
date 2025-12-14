@@ -3671,7 +3671,20 @@ pub export fn drw_clr_free(arg_drw: [*c]Drw, arg_c: [*c]Clr) void {
 // /home/inspectorboat/src/dmenu-zig/c/drw.c:189:15: warning: unsupported bool expression type
 
 // /home/inspectorboat/src/dmenu-zig/c/drw.c:183:1: warning: unable to translate function, demoted to extern
-pub extern fn drw_scm_create(arg_drw: [*c]Drw, arg_clrnames: [*c][*c]const u8, arg_clrcount: usize) [*c]Clr;
+pub export fn drw_scm_create(arg_drw: [*c]Drw, arg_clrnames: [*c][*c]const u8, arg_clrcount: usize) [*c]Clr {
+    var ret: [*c]Clr = undefined;
+
+    if (arg_drw == null or arg_clrnames == null or arg_clrcount < 2) {
+        return null;
+    }
+    ret = @ptrCast(@alignCast(ecalloc(arg_clrcount, @sizeOf(Clr))));
+    if (ret == null) return null;
+
+    for (0..arg_clrcount) |i|
+        drw_clr_create(arg_drw, &ret[i], arg_clrnames[i]);
+
+    return ret;
+}
 pub export fn drw_scm_free(arg_drw: [*c]Drw, arg_scm: [*c]Clr, arg_clrcount: usize) void {
     var drw = arg_drw;
     _ = &drw;
