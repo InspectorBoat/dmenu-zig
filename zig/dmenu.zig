@@ -4556,7 +4556,343 @@ pub fn movewordedge(arg_dir: c_int) callconv(.c) void {
 // /home/inspectorboat/src/dmenu-zig/c/dmenu.c:336:3: warning: TODO implement translation of stmt class GotoStmtClass
 
 // /home/inspectorboat/src/dmenu-zig/c/dmenu.c:324:1: warning: unable to translate function, demoted to extern
-pub extern fn keypress(arg_ev: [*c]XKeyEvent) callconv(.c) void;
+pub fn keypress(arg_ev: [*c]XKeyEvent) callconv(.c) void {
+    var ev = arg_ev;
+    _ = &ev;
+    var buf: [64]u8 = undefined;
+    _ = &buf;
+    var len: c_int = undefined;
+    _ = &len;
+    var ksym: KeySym = 0;
+    _ = &ksym;
+    var status: c_int = undefined;
+    _ = &status;
+    len = XmbLookupString(xic, ev, @as([*c]u8, @ptrCast(@alignCast(&buf[@as(usize, @intCast(0))]))), @as(c_int, @bitCast(@as(c_uint, @truncate(@sizeOf([64]u8))))), &ksym, &status);
+    while (true) {
+        switch (status) {
+            else => return,
+            @as(c_int, 2) => {
+                die("insert");
+                break;
+            },
+            @as(c_int, 3), @as(c_int, 4) => break,
+        }
+        break;
+    }
+    if ((ev.*.state & @as(c_uint, @bitCast(@as(c_int, 1) << @intCast(2)))) != 0) {
+        while (true) {
+            switch (ksym) {
+                @as(KeySym, @bitCast(@as(c_long, @as(c_int, 97)))) => {
+                    ksym = @as(KeySym, @bitCast(@as(c_long, @as(c_int, 65360))));
+                    break;
+                },
+                @as(KeySym, @bitCast(@as(c_long, @as(c_int, 98)))) => {
+                    ksym = @as(KeySym, @bitCast(@as(c_long, @as(c_int, 65361))));
+                    break;
+                },
+                @as(KeySym, @bitCast(@as(c_long, @as(c_int, 99)))) => {
+                    ksym = @as(KeySym, @bitCast(@as(c_long, @as(c_int, 65307))));
+                    break;
+                },
+                @as(KeySym, @bitCast(@as(c_long, @as(c_int, 100)))) => {
+                    ksym = @as(KeySym, @bitCast(@as(c_long, @as(c_int, 65535))));
+                    break;
+                },
+                @as(KeySym, @bitCast(@as(c_long, @as(c_int, 101)))) => {
+                    ksym = @as(KeySym, @bitCast(@as(c_long, @as(c_int, 65367))));
+                    break;
+                },
+                @as(KeySym, @bitCast(@as(c_long, @as(c_int, 102)))) => {
+                    ksym = @as(KeySym, @bitCast(@as(c_long, @as(c_int, 65363))));
+                    break;
+                },
+                @as(KeySym, @bitCast(@as(c_long, @as(c_int, 103)))) => {
+                    ksym = @as(KeySym, @bitCast(@as(c_long, @as(c_int, 65307))));
+                    break;
+                },
+                @as(KeySym, @bitCast(@as(c_long, @as(c_int, 104)))) => {
+                    ksym = @as(KeySym, @bitCast(@as(c_long, @as(c_int, 65288))));
+                    break;
+                },
+                @as(KeySym, @bitCast(@as(c_long, @as(c_int, 105)))) => {
+                    ksym = @as(KeySym, @bitCast(@as(c_long, @as(c_int, 65289))));
+                    break;
+                },
+                @as(KeySym, @bitCast(@as(c_long, @as(c_int, 106)))), @as(KeySym, @bitCast(@as(c_long, @as(c_int, 74)))), @as(KeySym, @bitCast(@as(c_long, @as(c_int, 109)))), @as(KeySym, @bitCast(@as(c_long, @as(c_int, 77)))) => {
+                    ksym = @as(KeySym, @bitCast(@as(c_long, @as(c_int, 65293))));
+                    ev.*.state &= @as(c_uint, @bitCast(~(@as(c_int, 1) << @intCast(2))));
+                    break;
+                },
+                @as(KeySym, @bitCast(@as(c_long, @as(c_int, 110)))) => {
+                    ksym = @as(KeySym, @bitCast(@as(c_long, @as(c_int, 65364))));
+                    break;
+                },
+                @as(KeySym, @bitCast(@as(c_long, @as(c_int, 112)))) => {
+                    ksym = @as(KeySym, @bitCast(@as(c_long, @as(c_int, 65362))));
+                    break;
+                },
+                @as(KeySym, @bitCast(@as(c_long, @as(c_int, 107)))) => {
+                    text[cursor] = '\x00';
+                    match();
+                    break;
+                },
+                @as(KeySym, @bitCast(@as(c_long, @as(c_int, 117)))) => {
+                    insert(null, @as(isize, @bitCast(@as(usize, @bitCast(@as(c_long, @as(c_int, 0)))) -% cursor)));
+                    break;
+                },
+                @as(KeySym, @bitCast(@as(c_long, @as(c_int, 119)))) => {
+                    while ((cursor > @as(usize, @bitCast(@as(c_long, @as(c_int, 0))))) and (strchr(@as([*c]const u8, @ptrCast(@alignCast(&worddelimiters[@as(usize, @intCast(0))]))), @as(c_int, @bitCast(@as(c_uint, text[nextrune(-@as(c_int, 1))])))) != null)) {
+                        insert(null, @as(isize, @bitCast(nextrune(-@as(c_int, 1)) -% cursor)));
+                    }
+                    while ((cursor > @as(usize, @bitCast(@as(c_long, @as(c_int, 0))))) and !(strchr(@as([*c]const u8, @ptrCast(@alignCast(&worddelimiters[@as(usize, @intCast(0))]))), @as(c_int, @bitCast(@as(c_uint, text[nextrune(-@as(c_int, 1))])))) != null)) {
+                        insert(null, @as(isize, @bitCast(nextrune(-@as(c_int, 1)) -% cursor)));
+                    }
+                    break;
+                },
+                @as(KeySym, @bitCast(@as(c_long, @as(c_int, 118)))), @as(KeySym, @bitCast(@as(c_long, @as(c_int, 86)))) => {
+                    _ = XConvertSelection(dpy, if ((ev.*.state & @as(c_uint, @bitCast(@as(c_int, 1) << @intCast(0)))) != 0) @as(Atom, @bitCast(@as(c_long, @as(c_int, 1)))) else clip, utf8, utf8, win, @as(Time, @bitCast(@as(c_long, 0))));
+                    return;
+                },
+                @as(KeySym, @bitCast(@as(c_long, @as(c_int, 65361)))), @as(KeySym, @bitCast(@as(c_long, @as(c_int, 65430)))) => {
+                    movewordedge(-@as(c_int, 1));
+                    die("draw");
+                    movewordedge(@as(c_int, 1));
+                    die("draw");
+                    break;
+                },
+                @as(KeySym, @bitCast(@as(c_long, @as(c_int, 65363)))), @as(KeySym, @bitCast(@as(c_long, @as(c_int, 65432)))) => {
+                    movewordedge(@as(c_int, 1));
+                    die("draw");
+                    break;
+                },
+                @as(KeySym, @bitCast(@as(c_long, @as(c_int, 65293)))), @as(KeySym, @bitCast(@as(c_long, @as(c_int, 65421)))) => break,
+                @as(KeySym, @bitCast(@as(c_long, @as(c_int, 91)))) => {
+                    cleanup();
+                    exit(@as(c_int, 1));
+                    return;
+                },
+                else => return,
+            }
+            break;
+        }
+    } else if ((ev.*.state & @as(c_uint, @bitCast(@as(c_int, 1) << @intCast(3)))) != 0) {
+        while (true) {
+            switch (ksym) {
+                @as(KeySym, @bitCast(@as(c_long, @as(c_int, 98)))) => {
+                    movewordedge(-@as(c_int, 1));
+                    die("draw");
+                    movewordedge(@as(c_int, 1));
+                    die("draw");
+                    ksym = @as(KeySym, @bitCast(@as(c_long, @as(c_int, 65360))));
+                    break;
+                },
+                @as(KeySym, @bitCast(@as(c_long, @as(c_int, 102)))) => {
+                    movewordedge(@as(c_int, 1));
+                    die("draw");
+                    ksym = @as(KeySym, @bitCast(@as(c_long, @as(c_int, 65360))));
+                    break;
+                },
+                @as(KeySym, @bitCast(@as(c_long, @as(c_int, 103)))) => {
+                    ksym = @as(KeySym, @bitCast(@as(c_long, @as(c_int, 65360))));
+                    break;
+                },
+                @as(KeySym, @bitCast(@as(c_long, @as(c_int, 71)))) => {
+                    ksym = @as(KeySym, @bitCast(@as(c_long, @as(c_int, 65367))));
+                    break;
+                },
+                @as(KeySym, @bitCast(@as(c_long, @as(c_int, 104)))) => {
+                    ksym = @as(KeySym, @bitCast(@as(c_long, @as(c_int, 65362))));
+                    break;
+                },
+                @as(KeySym, @bitCast(@as(c_long, @as(c_int, 106)))) => {
+                    ksym = @as(KeySym, @bitCast(@as(c_long, @as(c_int, 65366))));
+                    break;
+                },
+                @as(KeySym, @bitCast(@as(c_long, @as(c_int, 107)))) => {
+                    ksym = @as(KeySym, @bitCast(@as(c_long, @as(c_int, 65365))));
+                    break;
+                },
+                @as(KeySym, @bitCast(@as(c_long, @as(c_int, 108)))) => {
+                    ksym = @as(KeySym, @bitCast(@as(c_long, @as(c_int, 65364))));
+                    break;
+                },
+                else => return,
+            }
+            break;
+        }
+    }
+    while (true) {
+        switch (ksym) {
+            else => {
+                die("insert:");
+                if (!((@as(c_int, @bitCast(@as(c_uint, (blk: {
+                    const tmp = @as(c_int, @bitCast(@as(c_uint, @as(u8, @bitCast(@as([*c]u8, @ptrCast(@alignCast(&buf[@as(usize, @intCast(0))]))).*)))));
+                    if (tmp >= 0) break :blk __ctype_b_loc().* + @as(usize, @intCast(tmp)) else break :blk __ctype_b_loc().* - ~@as(usize, @bitCast(@as(isize, @intCast(tmp)) +% -1));
+                }).*))) & @as(c_int, @bitCast(@as(c_uint, @as(c_ushort, @bitCast(@as(c_short, @truncate(_IScntrl)))))))) != 0)) {
+                    insert(@as([*c]u8, @ptrCast(@alignCast(&buf[@as(usize, @intCast(0))]))), @as(isize, @bitCast(@as(c_long, len))));
+                }
+                break;
+            },
+            @as(KeySym, @bitCast(@as(c_long, @as(c_int, 65535)))), @as(KeySym, @bitCast(@as(c_long, @as(c_int, 65439)))) => {
+                if (@as(c_int, @bitCast(@as(c_uint, text[cursor]))) == @as(c_int, '\x00')) return;
+                cursor = nextrune(@as(c_int, 1));
+                if (cursor == @as(usize, @bitCast(@as(c_long, @as(c_int, 0))))) return;
+                insert(null, @as(isize, @bitCast(nextrune(-@as(c_int, 1)) -% cursor)));
+                break;
+            },
+            @as(KeySym, @bitCast(@as(c_long, @as(c_int, 65288)))) => {
+                if (cursor == @as(usize, @bitCast(@as(c_long, @as(c_int, 0))))) return;
+                insert(null, @as(isize, @bitCast(nextrune(-@as(c_int, 1)) -% cursor)));
+                break;
+            },
+            @as(KeySym, @bitCast(@as(c_long, @as(c_int, 65367)))), @as(KeySym, @bitCast(@as(c_long, @as(c_int, 65436)))) => {
+                if (@as(c_int, @bitCast(@as(c_uint, text[cursor]))) != @as(c_int, '\x00')) {
+                    cursor = strlen(@as([*c]u8, @ptrCast(@alignCast(&text[@as(usize, @intCast(0))]))));
+                    break;
+                }
+                if (next != null) {
+                    curr = matchend;
+                    calcoffsets();
+                    curr = prev;
+                    calcoffsets();
+                    while ((next != null) and ((blk: {
+                        const tmp = curr.*.right;
+                        curr = tmp;
+                        break :blk tmp;
+                    }) != null)) {
+                        calcoffsets();
+                    }
+                }
+                sel = matchend;
+                break;
+            },
+            @as(KeySym, @bitCast(@as(c_long, @as(c_int, 65307)))) => {
+                cleanup();
+                exit(@as(c_int, 1));
+                if (sel == matches) {
+                    cursor = 0;
+                    break;
+                }
+                sel = blk: {
+                    const tmp = matches;
+                    curr = tmp;
+                    break :blk tmp;
+                };
+                calcoffsets();
+                break;
+            },
+            @as(KeySym, @bitCast(@as(c_long, @as(c_int, 65360)))), @as(KeySym, @bitCast(@as(c_long, @as(c_int, 65429)))) => {
+                if (sel == matches) {
+                    cursor = 0;
+                    break;
+                }
+                sel = blk: {
+                    const tmp = matches;
+                    curr = tmp;
+                    break :blk tmp;
+                };
+                calcoffsets();
+                break;
+            },
+            @as(KeySym, @bitCast(@as(c_long, @as(c_int, 65361)))), @as(KeySym, @bitCast(@as(c_long, @as(c_int, 65430)))) => {
+                if ((cursor > @as(usize, @bitCast(@as(c_long, @as(c_int, 0))))) and ((!(sel != null) or !(sel.*.left != null)) or (lines > @as(c_uint, @bitCast(@as(c_int, 0)))))) {
+                    cursor = nextrune(-@as(c_int, 1));
+                    break;
+                }
+                if (lines > @as(c_uint, @bitCast(@as(c_int, 0)))) return;
+                if (((sel != null) and (sel.*.left != null)) and ((blk: {
+                    const tmp = sel.*.left;
+                    sel = tmp;
+                    break :blk tmp;
+                }).*.right == curr)) {
+                    curr = prev;
+                    calcoffsets();
+                }
+                break;
+            },
+            @as(KeySym, @bitCast(@as(c_long, @as(c_int, 65362)))), @as(KeySym, @bitCast(@as(c_long, @as(c_int, 65431)))) => {
+                if (((sel != null) and (sel.*.left != null)) and ((blk: {
+                    const tmp = sel.*.left;
+                    sel = tmp;
+                    break :blk tmp;
+                }).*.right == curr)) {
+                    curr = prev;
+                    calcoffsets();
+                }
+                break;
+            },
+            @as(KeySym, @bitCast(@as(c_long, @as(c_int, 65366)))), @as(KeySym, @bitCast(@as(c_long, @as(c_int, 65435)))) => {
+                if (!(next != null)) return;
+                sel = blk: {
+                    const tmp = next;
+                    curr = tmp;
+                    break :blk tmp;
+                };
+                calcoffsets();
+                break;
+            },
+            @as(KeySym, @bitCast(@as(c_long, @as(c_int, 65365)))), @as(KeySym, @bitCast(@as(c_long, @as(c_int, 65434)))) => {
+                if (!(prev != null)) return;
+                sel = blk: {
+                    const tmp = prev;
+                    curr = tmp;
+                    break :blk tmp;
+                };
+                calcoffsets();
+                break;
+            },
+            @as(KeySym, @bitCast(@as(c_long, @as(c_int, 65293)))), @as(KeySym, @bitCast(@as(c_long, @as(c_int, 65421)))) => {
+                _ = puts(if ((sel != null) and !((ev.*.state & @as(c_uint, @bitCast(@as(c_int, 1) << @intCast(0)))) != 0)) sel.*.text else @as([*c]u8, @ptrCast(@alignCast(&text[@as(usize, @intCast(0))]))));
+                if (!((ev.*.state & @as(c_uint, @bitCast(@as(c_int, 1) << @intCast(2)))) != 0)) {
+                    cleanup();
+                    exit(@as(c_int, 0));
+                }
+                if (sel != null) {
+                    sel.*.out = 1;
+                }
+                break;
+            },
+            @as(KeySym, @bitCast(@as(c_long, @as(c_int, 65363)))), @as(KeySym, @bitCast(@as(c_long, @as(c_int, 65432)))) => {
+                if (@as(c_int, @bitCast(@as(c_uint, text[cursor]))) != @as(c_int, '\x00')) {
+                    cursor = nextrune(@as(c_int, 1));
+                    break;
+                }
+                if (lines > @as(c_uint, @bitCast(@as(c_int, 0)))) return;
+                if (((sel != null) and (sel.*.right != null)) and ((blk: {
+                    const tmp = sel.*.right;
+                    sel = tmp;
+                    break :blk tmp;
+                }) == next)) {
+                    curr = next;
+                    calcoffsets();
+                }
+                break;
+            },
+            @as(KeySym, @bitCast(@as(c_long, @as(c_int, 65364)))), @as(KeySym, @bitCast(@as(c_long, @as(c_int, 65433)))) => {
+                if (((sel != null) and (sel.*.right != null)) and ((blk: {
+                    const tmp = sel.*.right;
+                    sel = tmp;
+                    break :blk tmp;
+                }) == next)) {
+                    curr = next;
+                    calcoffsets();
+                }
+                break;
+            },
+            @as(KeySym, @bitCast(@as(c_long, @as(c_int, 65289)))) => {
+                if (!(sel != null)) return;
+                cursor = strnlen(sel.*.text, @sizeOf([8192]u8) -% @as(c_ulong, @bitCast(@as(c_long, @as(c_int, 1)))));
+                _ = memcpy(@as(?*anyopaque, @ptrCast(@as([*c]u8, @ptrCast(@alignCast(&text[@as(usize, @intCast(0))]))))), @as(?*const anyopaque, @ptrCast(sel.*.text)), cursor);
+                text[cursor] = '\x00';
+                match();
+                break;
+            },
+        }
+        break;
+    }
+    die("draw:");
+    drawmenu();
+}
 pub fn paste() callconv(.c) void {
     var p: [*c]u8 = undefined;
     _ = &p;
