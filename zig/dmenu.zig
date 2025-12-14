@@ -4572,8 +4572,14 @@ pub fn keypress(arg_ev: [*c]XKeyEvent) callconv(.c) void {
         switch (status) {
             else => return,
             @as(c_int, 2) => {
-                die("insert");
-                break;
+                if (!((@as(c_int, @bitCast(@as(c_uint, (blk: {
+                    const tmp = @as(c_int, @bitCast(@as(c_uint, @as(u8, @bitCast(@as([*c]u8, @ptrCast(@alignCast(&buf[@as(usize, @intCast(0))]))).*)))));
+                    if (tmp >= 0) break :blk __ctype_b_loc().* + @as(usize, @intCast(tmp)) else break :blk __ctype_b_loc().* - ~@as(usize, @bitCast(@as(isize, @intCast(tmp)) +% -1));
+                }).*))) & @as(c_int, @bitCast(@as(c_uint, @as(c_ushort, @bitCast(@as(c_short, @truncate(_IScntrl)))))))) != 0)) {
+                    insert(@as([*c]u8, @ptrCast(@alignCast(&buf[@as(usize, @intCast(0))]))), @as(isize, @bitCast(@as(c_long, len))));
+                }
+                drawmenu();
+                return;
             },
             @as(c_int, 3), @as(c_int, 4) => break,
         }
@@ -4655,15 +4661,13 @@ pub fn keypress(arg_ev: [*c]XKeyEvent) callconv(.c) void {
                 },
                 @as(KeySym, @bitCast(@as(c_long, @as(c_int, 65361)))), @as(KeySym, @bitCast(@as(c_long, @as(c_int, 65430)))) => {
                     movewordedge(-@as(c_int, 1));
-                    die("draw");
-                    movewordedge(@as(c_int, 1));
-                    die("draw");
-                    break;
+                    drawmenu();
+                    return;
                 },
                 @as(KeySym, @bitCast(@as(c_long, @as(c_int, 65363)))), @as(KeySym, @bitCast(@as(c_long, @as(c_int, 65432)))) => {
                     movewordedge(@as(c_int, 1));
-                    die("draw");
-                    break;
+                    drawmenu();
+                    return;
                 },
                 @as(KeySym, @bitCast(@as(c_long, @as(c_int, 65293)))), @as(KeySym, @bitCast(@as(c_long, @as(c_int, 65421)))) => break,
                 @as(KeySym, @bitCast(@as(c_long, @as(c_int, 91)))) => {
@@ -4680,17 +4684,13 @@ pub fn keypress(arg_ev: [*c]XKeyEvent) callconv(.c) void {
             switch (ksym) {
                 @as(KeySym, @bitCast(@as(c_long, @as(c_int, 98)))) => {
                     movewordedge(-@as(c_int, 1));
-                    die("draw");
-                    movewordedge(@as(c_int, 1));
-                    die("draw");
-                    ksym = @as(KeySym, @bitCast(@as(c_long, @as(c_int, 65360))));
-                    break;
+                    drawmenu();
+                    return;
                 },
                 @as(KeySym, @bitCast(@as(c_long, @as(c_int, 102)))) => {
                     movewordedge(@as(c_int, 1));
-                    die("draw");
-                    ksym = @as(KeySym, @bitCast(@as(c_long, @as(c_int, 65360))));
-                    break;
+                    drawmenu();
+                    return;
                 },
                 @as(KeySym, @bitCast(@as(c_long, @as(c_int, 103)))) => {
                     ksym = @as(KeySym, @bitCast(@as(c_long, @as(c_int, 65360))));
@@ -4724,7 +4724,6 @@ pub fn keypress(arg_ev: [*c]XKeyEvent) callconv(.c) void {
     while (true) {
         switch (ksym) {
             else => {
-                die("insert:");
                 if (!((@as(c_int, @bitCast(@as(c_uint, (blk: {
                     const tmp = @as(c_int, @bitCast(@as(c_uint, @as(u8, @bitCast(@as([*c]u8, @ptrCast(@alignCast(&buf[@as(usize, @intCast(0))]))).*)))));
                     if (tmp >= 0) break :blk __ctype_b_loc().* + @as(usize, @intCast(tmp)) else break :blk __ctype_b_loc().* - ~@as(usize, @bitCast(@as(isize, @intCast(tmp)) +% -1));
@@ -4890,7 +4889,6 @@ pub fn keypress(arg_ev: [*c]XKeyEvent) callconv(.c) void {
         }
         break;
     }
-    die("draw:");
     drawmenu();
 }
 pub fn paste() callconv(.c) void {
