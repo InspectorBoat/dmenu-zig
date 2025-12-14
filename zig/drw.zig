@@ -3976,7 +3976,11 @@ pub export fn drw_text(arg_drw: [*c]Drw, arg_x: c_int, arg_y: c_int, arg_w: c_ui
             h0 = @as(c_uint, @bitCast(@as(c_uint, @truncate(@as(c_ulong, @bitCast(@as(c_ulong, (hash >> @intCast(15)) ^ hash))) % (@sizeOf([128]c_uint) / @sizeOf(c_uint))))));
             h1 = @as(c_uint, @bitCast(@as(c_uint, @truncate(@as(c_ulong, @bitCast(@as(c_ulong, hash >> @intCast(17)))) % (@sizeOf([128]c_uint) / @sizeOf(c_uint))))));
             if ((@as(c_long, @bitCast(@as(c_ulong, nomatches.static[h0]))) == utf8codepoint) or (@as(c_long, @bitCast(@as(c_ulong, nomatches.static[h1]))) == utf8codepoint)) {
-                @panic("no_match");
+                usedfont = drw.*.fonts;
+                if (d != null) {
+                    XftDrawDestroy(d);
+                }
+                return @as(c_int, @bitCast(@as(c_uint, @bitCast(x)) +% (if (render != 0) w else @as(c_uint, @bitCast(@as(c_int, 0))))));
             }
             fccharset = FcCharSetCreate();
             _ = FcCharSetAddChar(fccharset, @as(FcChar32, @bitCast(@as(c_int, @truncate(utf8codepoint)))));
@@ -4002,7 +4006,6 @@ pub export fn drw_text(arg_drw: [*c]Drw, arg_x: c_int, arg_y: c_int, arg_w: c_ui
                 } else {
                     xfont_free(usedfont);
                     nomatches.static[if (nomatches.static[h0] != 0) h1 else h0] = @as(c_uint, @bitCast(@as(c_int, @truncate(utf8codepoint))));
-                    // no_match:
                     usedfont = drw.*.fonts;
                 }
             }
