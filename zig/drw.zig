@@ -3777,7 +3777,242 @@ pub export fn drw_rect(arg_drw: [*c]Drw, arg_x: c_int, arg_y: c_int, arg_w: c_ui
 // /home/inspectorboat/src/dmenu-zig/c/drw.c:366:5: warning: TODO implement translation of stmt class GotoStmtClass
 
 // /home/inspectorboat/src/dmenu-zig/c/drw.c:248:1: warning: unable to translate function, demoted to extern
-pub extern fn drw_text(arg_drw: [*c]Drw, arg_x: c_int, arg_y: c_int, arg_w: c_uint, arg_h: c_uint, arg_lpad: c_uint, arg_text: [*c]const u8, arg_invert: c_int) c_int;
+pub export fn drw_text(arg_drw: [*c]Drw, arg_x: c_int, arg_y: c_int, arg_w: c_uint, arg_h: c_uint, arg_lpad: c_uint, arg_text: [*c]const u8, arg_invert: c_int) c_int {
+    var drw = arg_drw;
+    _ = &drw;
+    var x = arg_x;
+    _ = &x;
+    var y = arg_y;
+    _ = &y;
+    var w = arg_w;
+    _ = &w;
+    var h = arg_h;
+    _ = &h;
+    var lpad = arg_lpad;
+    _ = &lpad;
+    var text = arg_text;
+    _ = &text;
+    var invert = arg_invert;
+    _ = &invert;
+    var ty: c_int = undefined;
+    _ = &ty;
+    var ellipsis_x: c_int = 0;
+    _ = &ellipsis_x;
+    var tmpw: c_uint = undefined;
+    _ = &tmpw;
+    var ew: c_uint = undefined;
+    _ = &ew;
+    var ellipsis_w: c_uint = 0;
+    _ = &ellipsis_w;
+    var ellipsis_len: c_uint = undefined;
+    _ = &ellipsis_len;
+    var hash: c_uint = undefined;
+    _ = &hash;
+    var h0: c_uint = undefined;
+    _ = &h0;
+    var h1: c_uint = undefined;
+    _ = &h1;
+    var d: ?*XftDraw = null;
+    _ = &d;
+    var usedfont: [*c]Fnt = undefined;
+    _ = &usedfont;
+    var curfont: [*c]Fnt = undefined;
+    _ = &curfont;
+    var nextfont: [*c]Fnt = undefined;
+    _ = &nextfont;
+    var utf8strlen: c_int = undefined;
+    _ = &utf8strlen;
+    var utf8charlen: c_int = undefined;
+    _ = &utf8charlen;
+    var utf8err: c_int = undefined;
+    _ = &utf8err;
+    var render: c_int = @intFromBool((((x != 0) or (y != 0)) or (w != 0)) or (h != 0));
+    _ = &render;
+    var utf8codepoint: c_long = 0;
+    _ = &utf8codepoint;
+    var utf8str: [*c]const u8 = undefined;
+    _ = &utf8str;
+    var fccharset: ?*FcCharSet = undefined;
+    _ = &fccharset;
+    var fcpattern: ?*FcPattern = undefined;
+    _ = &fcpattern;
+    var match: ?*FcPattern = undefined;
+    _ = &match;
+    var result: XftResult = undefined;
+    _ = &result;
+    var charexists: c_int = 0;
+    _ = &charexists;
+    var overflow: c_int = 0;
+    _ = &overflow;
+    const nomatches = struct {
+        var static: [128]c_uint = @import("std").mem.zeroes([128]c_uint);
+    };
+    _ = &nomatches;
+    const ellipsis_width = struct {
+        var static: c_uint = @import("std").mem.zeroes(c_uint);
+    };
+    _ = &ellipsis_width;
+    const invalid_width = struct {
+        var static: c_uint = @import("std").mem.zeroes(c_uint);
+    };
+    _ = &invalid_width;
+    const invalid = struct {
+        const static: [3:0]u8 = "\xef\xbf\xbd".*;
+    };
+    _ = &invalid;
+    if (((!(drw != null) or ((render != 0) and (!(drw.*.scheme != null) or !(w != 0)))) or !(text != null)) or !(drw.*.fonts != null)) return 0;
+    if (!(render != 0)) {
+        w = @as(c_uint, @bitCast(if (invert != 0) invert else ~invert));
+    } else {
+        _ = XSetForeground(drw.*.dpy, drw.*.gc, (blk: {
+            const tmp = if (invert != 0) ColFg else ColBg;
+            if (tmp >= 0) break :blk drw.*.scheme + @as(usize, @intCast(tmp)) else break :blk drw.*.scheme - ~@as(usize, @bitCast(@as(isize, @intCast(tmp)) +% -1));
+        }).*.pixel);
+        _ = XFillRectangle(drw.*.dpy, drw.*.drawable, drw.*.gc, x, y, w, h);
+        if (w < lpad) return @as(c_int, @bitCast(@as(c_uint, @bitCast(x)) +% w));
+        d = XftDrawCreate(drw.*.dpy, drw.*.drawable, (&(blk: {
+            const tmp = drw.*.screen;
+            if (tmp >= 0) break :blk @as(_XPrivDisplay, @ptrCast(@alignCast(drw.*.dpy))).*.screens + @as(usize, @intCast(tmp)) else break :blk @as(_XPrivDisplay, @ptrCast(@alignCast(drw.*.dpy))).*.screens - ~@as(usize, @bitCast(@as(isize, @intCast(tmp)) +% -1));
+        }).*).*.root_visual, (&(blk: {
+            const tmp = drw.*.screen;
+            if (tmp >= 0) break :blk @as(_XPrivDisplay, @ptrCast(@alignCast(drw.*.dpy))).*.screens + @as(usize, @intCast(tmp)) else break :blk @as(_XPrivDisplay, @ptrCast(@alignCast(drw.*.dpy))).*.screens - ~@as(usize, @bitCast(@as(isize, @intCast(tmp)) +% -1));
+        }).*).*.cmap);
+        x += @as(c_int, @bitCast(lpad));
+        w -%= lpad;
+    }
+    usedfont = drw.*.fonts;
+    if (!(ellipsis_width.static != 0) and (render != 0)) {
+        ellipsis_width.static = drw_fontset_getwidth(drw, "...");
+    }
+    if (!(invalid_width.static != 0) and (render != 0)) {
+        invalid_width.static = drw_fontset_getwidth(drw, @as([*c]const u8, @ptrCast(@alignCast(&invalid.static[@as(usize, @intCast(0))]))));
+    }
+    while (true) {
+        ew = blk: {
+            const tmp = @as(c_uint, @bitCast(blk_1: {
+                const tmp_2 = blk_2: {
+                    const tmp_3 = blk_3: {
+                        const tmp_4 = @as(c_int, 0);
+                        utf8strlen = tmp_4;
+                        break :blk_3 tmp_4;
+                    };
+                    utf8charlen = tmp_3;
+                    break :blk_2 tmp_3;
+                };
+                utf8err = tmp_2;
+                break :blk_1 tmp_2;
+            }));
+            ellipsis_len = tmp;
+            break :blk tmp;
+        };
+        utf8str = text;
+        nextfont = null;
+        while (text.* != 0) {
+            utf8charlen = utf8decode(text, &utf8codepoint, &utf8err);
+            {
+                curfont = drw.*.fonts;
+                while (curfont != null) : (curfont = curfont.*.next) {
+                    charexists = @intFromBool((charexists != 0) or (XftCharExists(drw.*.dpy, curfont.*.xfont, @as(FcChar32, @bitCast(@as(c_int, @truncate(utf8codepoint))))) != 0));
+                    if (charexists != 0) {
+                        drw_font_getexts(curfont, text, @as(c_uint, @bitCast(utf8charlen)), &tmpw, null);
+                        if ((ew +% ellipsis_width.static) <= w) {
+                            ellipsis_x = @as(c_int, @bitCast(@as(c_uint, @bitCast(x)) +% ew));
+                            ellipsis_w = w -% ew;
+                            ellipsis_len = @as(c_uint, @bitCast(utf8strlen));
+                        }
+                        if ((ew +% tmpw) > w) {
+                            overflow = 1;
+                            if (!(render != 0)) {
+                                x += @as(c_int, @bitCast(tmpw));
+                            } else {
+                                utf8strlen = @as(c_int, @bitCast(ellipsis_len));
+                            }
+                        } else if (curfont == usedfont) {
+                            text += @as(usize, @bitCast(@as(isize, @intCast(utf8charlen))));
+                            utf8strlen += if (utf8err != 0) @as(c_int, 0) else utf8charlen;
+                            ew +%= if (utf8err != 0) @as(c_uint, @bitCast(@as(c_int, 0))) else tmpw;
+                        } else {
+                            nextfont = curfont;
+                        }
+                        break;
+                    }
+                }
+            }
+            if ((((overflow != 0) or !(charexists != 0)) or (nextfont != null)) or (utf8err != 0)) break else {
+                charexists = 0;
+            }
+        }
+        if (utf8strlen != 0) {
+            if (render != 0) {
+                ty = @as(c_int, @bitCast((@as(c_uint, @bitCast(y)) +% ((h -% usedfont.*.h) / @as(c_uint, @bitCast(@as(c_int, 2))))) +% @as(c_uint, @bitCast(usedfont.*.xfont.*.ascent))));
+                XftDrawStringUtf8(d, &(blk: {
+                    const tmp = if (invert != 0) ColBg else ColFg;
+                    if (tmp >= 0) break :blk drw.*.scheme + @as(usize, @intCast(tmp)) else break :blk drw.*.scheme - ~@as(usize, @bitCast(@as(isize, @intCast(tmp)) +% -1));
+                }).*, usedfont.*.xfont, x, ty, @as([*c]XftChar8, @ptrCast(@constCast(@volatileCast(utf8str)))), utf8strlen);
+            }
+            x += @as(c_int, @bitCast(ew));
+            w -%= ew;
+        }
+        if ((utf8err != 0) and (!(render != 0) or (invalid_width.static < w))) {
+            if (render != 0) {
+                _ = drw_text(drw, x, y, w, h, @as(c_uint, @bitCast(@as(c_int, 0))), @as([*c]const u8, @ptrCast(@alignCast(&invalid.static[@as(usize, @intCast(0))]))), invert);
+            }
+            x += @as(c_int, @bitCast(invalid_width.static));
+            w -%= invalid_width.static;
+        }
+        if ((render != 0) and (overflow != 0)) {
+            _ = drw_text(drw, ellipsis_x, y, ellipsis_w, h, @as(c_uint, @bitCast(@as(c_int, 0))), "...", invert);
+        }
+        if (!(text.* != 0) or (overflow != 0)) {
+            break;
+        } else if (nextfont != null) {
+            charexists = 0;
+            usedfont = nextfont;
+        } else {
+            charexists = 1;
+            hash = @as(c_uint, @bitCast(@as(c_int, @truncate(utf8codepoint))));
+            hash = ((hash >> @intCast(16)) ^ hash) *% @as(c_uint, @bitCast(@as(c_int, 569420461)));
+            hash = ((hash >> @intCast(15)) ^ hash) *% @as(c_uint, 3545902487);
+            h0 = @as(c_uint, @bitCast(@as(c_uint, @truncate(@as(c_ulong, @bitCast(@as(c_ulong, (hash >> @intCast(15)) ^ hash))) % (@sizeOf([128]c_uint) / @sizeOf(c_uint))))));
+            h1 = @as(c_uint, @bitCast(@as(c_uint, @truncate(@as(c_ulong, @bitCast(@as(c_ulong, hash >> @intCast(17)))) % (@sizeOf([128]c_uint) / @sizeOf(c_uint))))));
+            if ((@as(c_long, @bitCast(@as(c_ulong, nomatches.static[h0]))) == utf8codepoint) or (@as(c_long, @bitCast(@as(c_ulong, nomatches.static[h1]))) == utf8codepoint)) {
+                @panic("no_match");
+            }
+            fccharset = FcCharSetCreate();
+            _ = FcCharSetAddChar(fccharset, @as(FcChar32, @bitCast(@as(c_int, @truncate(utf8codepoint)))));
+            if (!(drw.*.fonts.*.pattern != null)) {
+                die("the first font in the cache must be loaded from a font string.");
+            }
+            fcpattern = FcPatternDuplicate(drw.*.fonts.*.pattern);
+            _ = FcPatternAddCharSet(fcpattern, "charset", fccharset);
+            _ = FcPatternAddBool(fcpattern, "scalable", @as(c_int, 1));
+            _ = FcConfigSubstitute(null, fcpattern, @as(c_uint, @bitCast(FcMatchPattern)));
+            FcDefaultSubstitute(fcpattern);
+            match = XftFontMatch(drw.*.dpy, drw.*.screen, fcpattern, &result);
+            FcCharSetDestroy(fccharset);
+            FcPatternDestroy(fcpattern);
+            if (match != null) {
+                usedfont = xfont_create(drw, null, match);
+                if ((usedfont != null) and (XftCharExists(drw.*.dpy, usedfont.*.xfont, @as(FcChar32, @bitCast(@as(c_int, @truncate(utf8codepoint))))) != 0)) {
+                    {
+                        curfont = drw.*.fonts;
+                        while (curfont.*.next != null) : (curfont = curfont.*.next) {}
+                    }
+                    curfont.*.next = usedfont;
+                } else {
+                    xfont_free(usedfont);
+                    nomatches.static[if (nomatches.static[h0] != 0) h1 else h0] = @as(c_uint, @bitCast(@as(c_int, @truncate(utf8codepoint))));
+                    // no_match:
+                    usedfont = drw.*.fonts;
+                }
+            }
+        }
+    }
+    if (d != null) {
+        XftDrawDestroy(d);
+    }
+    return @as(c_int, @bitCast(@as(c_uint, @bitCast(x)) +% (if (render != 0) w else @as(c_uint, @bitCast(@as(c_int, 0))))));
+}
 pub export fn drw_map(arg_drw: [*c]Drw, arg_win: Window, arg_x: c_int, arg_y: c_int, arg_w: c_uint, arg_h: c_uint) void {
     var drw = arg_drw;
     _ = &drw;
