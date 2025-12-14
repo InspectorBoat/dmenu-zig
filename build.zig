@@ -88,6 +88,7 @@ pub fn build(b: *std.Build) void {
     compile_dmenu_zig.dependOn(&install_dmenu_zig_exe.step);
 
     const run_dmenu_zig = b.addRunArtifact(dmenu_zig_exe);
+    if (b.args) |args| run_dmenu_zig.addArgs(args);
     const run_dmenu_zig_step = b.step("run", "run dmenu-zig");
     run_dmenu_zig_step.dependOn(&run_dmenu_zig.step);
 }
